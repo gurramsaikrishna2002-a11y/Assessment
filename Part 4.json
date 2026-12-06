@@ -1,0 +1,989 @@
+{
+  "info": {
+    "_postman_id": "d663741e-4df7-414f-972f-8e3bfbb510b0",
+    "name": "Restful Booker API - Complete Test Collection",
+    "description": "For https://restful-booker.herokuapp.com (NOT automationintesting.online). Includes 22 positive, negative, edge, authentication and permission requests. Run in order for the chained booking lifecycle. Tokens and booking IDs are collection variables and token starts blank.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://restful-booker.herokuapp.com",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bookingId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Health check",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/ping",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "ping"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Health check returns documented 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Health check body is empty', function () { pm.expect(pm.response.text()).to.eql(''); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Create token - valid credentials (CHAIN)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Creates token variable used by cookie-authenticated PUT/PATCH/DELETE requests."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Valid login returns 200', function () { pm.response.to.have.status(200); });",
+              "var j=pm.response.json();",
+              "pm.test('Token is returned', function () { pm.expect(j.token).to.be.a('string').and.not.empty; });",
+              "pm.collectionVariables.set('token', j.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Create token - invalid password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"wrongpassword\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Invalid credentials do not return a usable token', function () {",
+              "  var j={}; try { j=pm.response.json(); } catch(e) {}",
+              "  pm.expect(j.token).to.be.undefined;",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Get all booking IDs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Returns 200 and an array', function () { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Filter booking IDs by firstname and lastname",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking"
+          ],
+          "query": [
+            {
+              "key": "firstname",
+              "value": "Jim"
+            },
+            {
+              "key": "lastname",
+              "value": "Brown"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Filter returns 200 and an array', function () { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Get existing booking ID 1",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "1"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Returns booking 1', function () { pm.response.to.have.status(200); var j=pm.response.json(); pm.expect(j).to.have.property('firstname'); pm.expect(j).to.have.property('bookingdates'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Get nonexistent booking",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "999999"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Nonexistent booking returns 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Create booking - valid (CHAIN)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"Postman\",\n  \"lastname\": \"ChainTest\",\n  \"totalprice\": 450,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-04-10\",\n    \"checkout\": \"2027-04-14\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Creates a unique booking and stores bookingId for the dependent requests."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Create booking returns 200', function () { pm.response.to.have.status(200); });",
+              "var j=pm.response.json();",
+              "pm.test('Response contains bookingid and booking object', function () { pm.expect(j.bookingid).to.be.a('number'); pm.expect(j.booking.firstname).to.eql('Postman'); });",
+              "pm.collectionVariables.set('bookingId', j.bookingid);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Read created booking (CHAIN)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/{{bookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Created booking can be read', function () { pm.response.to.have.status(200); var j=pm.response.json(); pm.expect(j.firstname).to.eql('Postman'); pm.expect(j.lastname).to.eql('ChainTest'); pm.expect(j.totalprice).to.eql(450); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Full update booking PUT (CHAIN)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/{{bookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"PostmanUpdated\",\n  \"lastname\": \"ChainTest\",\n  \"totalprice\": 550,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-04-10\",\n    \"checkout\": \"2027-04-15\"\n  },\n  \"additionalneeds\": \"Breakfast and WiFi\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('PUT returns 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Updated name and price are returned', function () { var j=pm.response.json(); pm.expect(j.firstname).to.eql('PostmanUpdated'); pm.expect(j.totalprice).to.eql(550); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Verify PUT update (CHAIN)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/{{bookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('PUT changes persist', function () { pm.response.to.have.status(200); var j=pm.response.json(); pm.expect(j.firstname).to.eql('PostmanUpdated'); pm.expect(j.bookingdates.checkout).to.eql('2027-04-15'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Partial update booking PATCH (CHAIN)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/{{bookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"PostmanPatched\",\n  \"additionalneeds\": \"Airport pickup\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('PATCH returns 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('PATCH changes requested fields', function () { var j=pm.response.json(); pm.expect(j.firstname).to.eql('PostmanPatched'); pm.expect(j.additionalneeds).to.eql('Airport pickup'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Verify PATCH update (CHAIN)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/{{bookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('PATCH values persist and untouched price remains', function () { pm.response.to.have.status(200); var j=pm.response.json(); pm.expect(j.firstname).to.eql('PostmanPatched'); pm.expect(j.totalprice).to.eql(550); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - PUT without authentication (permission negative)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "1"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"NoAuth\",\n  \"lastname\": \"Attempt\",\n  \"totalprice\": 100,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-05-01\",\n    \"checkout\": \"2027-05-02\"\n  },\n  \"additionalneeds\": \"None\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Missing authentication is rejected', function () { pm.expect([401,403]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - PATCH with invalid token (permission negative)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "token=invalid_token_for_negative_test"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "1"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"InvalidTokenAttempt\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Invalid token is rejected', function () { pm.expect([401,403]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - Create booking missing firstname (negative validation)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"lastname\": \"MissingFirst\",\n  \"totalprice\": 100,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-05-01\",\n    \"checkout\": \"2027-05-02\"\n  },\n  \"additionalneeds\": \"None\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Missing required firstname is rejected (investigate if this fails)', function () { pm.expect([400,422]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 - Create booking invalid date order (edge/negative)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"BadDate\",\n  \"lastname\": \"Test\",\n  \"totalprice\": 100,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-05-05\",\n    \"checkout\": \"2027-05-01\"\n  },\n  \"additionalneeds\": \"None\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Checkout before checkin is rejected (investigate if this fails)', function () { pm.expect([400,422]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 - Create booking invalid totalprice type (negative)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"BadPrice\",\n  \"lastname\": \"Test\",\n  \"totalprice\": \"not-a-number\",\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-05-01\",\n    \"checkout\": \"2027-05-02\"\n  },\n  \"additionalneeds\": \"None\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Invalid totalprice type is rejected', function () { pm.expect([400,422]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 - Get booking as XML (content negotiation edge)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/xml"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/{{bookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('XML response is successful', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response content type indicates XML', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.include('xml'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 - Delete created booking (CHAIN)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/{{bookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Delete returns documented 201', function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 - Verify deleted booking is gone (CHAIN)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/{{bookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "{{bookingId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Deleted booking returns 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 - Delete nonexistent booking (negative)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "999999"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Response time below 5000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(5000); });",
+              "pm.test('HTTP status is available', function () { pm.expect(pm.response.code).to.be.a('number'); });",
+              "pm.test('Response headers are present', function () { pm.expect(pm.response.headers.count()).to.be.above(0); });",
+              "pm.test('Deleting nonexistent booking returns a client error', function () { pm.expect([403,404,405]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
